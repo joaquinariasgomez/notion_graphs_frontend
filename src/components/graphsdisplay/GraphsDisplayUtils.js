@@ -203,7 +203,7 @@ export function getGraphTitleFromConfiguration(graphConfiguration) {
     if (isCumulative) {
       graphTitle += ' (cumulative)';
     }
-  } else {
+  } else if (graphConfiguration.requestType === 'BURNDOWN') {
     // Burndown
     const burndownType = graphConfiguration.burndownSettings.type;
     const referenceType = graphConfiguration.burndownSettings.referenceSettings.type;
@@ -217,6 +217,9 @@ export function getGraphTitleFromConfiguration(graphConfiguration) {
     } else {
       graphTitle += 'Burndown - ' + burndownTimeToText(burndownTime, null, burndownCustomYear) + " data - " + referenceTypeToText(referenceType, null, referenceCustomYear) + " reference";
     }
+  } else {
+    // Flow graph
+    graphTitle += 'TBD nigga';
   }
   return graphTitle;
 }

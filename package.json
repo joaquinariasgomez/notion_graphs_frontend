@@ -20,6 +20,7 @@
     "cal-heatmap": "^4.2.4",
     "chart.js": "^4.5.0",
     "chartjs-adapter-date-fns": "^3.0.0",
+    "chartjs-chart-sankey": "^0.24.1",
     "chartjs-plugin-annotation": "^3.1.0",
     "date-fns": "^4.1.0",
     "react": "^19.1.0",

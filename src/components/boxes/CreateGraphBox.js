@@ -12,6 +12,7 @@ import CreateCustomGraphStep3 from '../creategraphstep/CreateCustomGraphStep3';
 import { getExpensesCategories, getIncomesBankaccounts, getIncomesSources } from '../../api/RequestUtils';
 import CreateCustomGraphStep4 from '../creategraphstep/CreateCustomGraphStep4';
 import { getGraphTitleFromConfiguration } from '../graphsdisplay/GraphsDisplayUtils';
+import CreateFlowGraph from '../creategraphstep/CreateFlowGraph';
 
 export default function CreateGraphBox() {
 
@@ -34,7 +35,7 @@ export default function CreateGraphBox() {
 
   const [graphConfiguration, setGraphConfiguration] = useState({
     customTitle: null,
-    requestType: '', // 'CUSTOM_GRAPH', 'BURNDOWN', // In the future: 'BUILDUP',
+    requestType: '', // 'CUSTOM_GRAPH', 'BURNDOWN', 'FLOW_GRAPH' // In the future: 'BUILDUP',
     customGraphSettings: {
       dataSettings: {
         source: 'EXPENSES',   // 'EXPENSES', 'INCOMES', 'SAVINGS'
@@ -76,6 +77,18 @@ export default function CreateGraphBox() {
       },
       visualizationSettings: {
         resolution: 'WEEKLY' // 'DAILY', 'WEEKLY', 'MONTHLY'
+      }
+    },
+    flowGraphSettings: {
+      dataSettings: {
+        time: 'LAST_MONTH',  // 'LAST_MONTH', 'LAST_YEAR', 'CUSTOM_MONTH', 'CUSTOM_YEAR', 'CUSTOM', 'NO_TIME'
+        customStartDate: '',
+        customEndDate: '',
+        customMonth: '',
+        customYear: 0         // e.g. 2025
+      },
+      visualizationSettings: {
+        incomeGrouping: 'INCOME_SOURCE' // 'INCOME_SOURCE', 'BANK_ACCOUNT'
       }
     }
   });
@@ -209,6 +222,12 @@ export default function CreateGraphBox() {
           </button>
           <button
             className='step1'
+            onClick={() => handleSelectedRequestType('FLOW_GRAPH')}
+          >
+            <p>Create a Flow Chart</p>
+          </button>
+          <button
+            className='step1'
             onClick={() => handleSelectedRequestType('BURNDOWN')}
           >
             <p>View Spending Burndown</p>
@@ -256,9 +275,14 @@ export default function CreateGraphBox() {
 
   const renderNextScreen = () => {
     if (graphConfiguration.requestType === 'CUSTOM_GRAPH') {
+      // Custom Graph
       return <CreateCustomGraphStep2 graphConfiguration={graphConfiguration} onUpdateGraphConfig={handleUpdateGraphConfiguration} gotoBack={handlePrevStep} gotoNext={handleNextStep} gotoEnd={handleOnEndStep} />;
-    } else {
+    } else if (graphConfiguration.requestType === 'BURNDOWN') {
+      // Burndown
       return <CreateSpendingBurndown graphConfiguration={graphConfiguration} onUpdateGraphConfig={handleUpdateGraphConfiguration} gotoBack={handlePrevStep} expensesCategoriesLoading={expensesCategoriesLoading} expensesCategories={expensesCategories} />;
+    } else {
+      // Flow Graph
+      return <CreateFlowGraph graphConfiguration={graphConfiguration} onUpdateGraphConfig={handleUpdateGraphConfiguration} gotoBack={handlePrevStep} />;
     }
   }
 
