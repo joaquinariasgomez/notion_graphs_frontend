@@ -91,6 +91,17 @@ export default function GraphBox({ graph }) {
         })
     }
 
+    const handleClickUpdateFlowGraphConfiguration = (graph) => {
+        dispatch({
+            type: actionTypes.SET_EDITING_GRAPH_CONFIGURATION,
+            value: graph.graphConfiguration
+        })
+        dispatch({
+            type: actionTypes.SET_ACTIVE_BOX,
+            value: { type: BOX_TYPES.UPDATE_FLOW_GRAPH }
+        })
+    }
+
     const handleClickUpdateBurndownConfiguration = (graph) => {
         dispatch({
             type: actionTypes.SET_EDITING_GRAPH_CONFIGURATION,
@@ -171,6 +182,10 @@ export default function GraphBox({ graph }) {
         return graph.graphConfiguration.requestType === 'BURNDOWN';
     }
 
+    const isFlowGraph = (graph) => {
+        return graph.graphConfiguration.requestType === 'FLOW_GRAPH';
+    }
+
     const renderMoreOptionsButton = (graph) => {
         // Wont show for heat charts or burndown charts
         const isHeatChart = graph.graphConfiguration.requestType === 'CUSTOM_GRAPH' && graph.graphConfiguration.customGraphSettings.visualizationSettings.type === 'HEAT';
@@ -201,7 +216,7 @@ export default function GraphBox({ graph }) {
     const renderUpdateConfigButton = (graph) => {
         const handleClick = isBurndownGraph(graph)
             ? () => handleClickUpdateBurndownConfiguration(graph)
-            : () => handleClickUpdateGraphConfiguration(graph);
+            : (isFlowGraph(graph) ? () => handleClickUpdateFlowGraphConfiguration(graph) : () => handleClickUpdateGraphConfiguration(graph));
         return (
             <button className="graphbox__updateconfig" title="Update configuration" onClick={handleClick}>
                 <TuneRoundedIcon style={{ color: '#6d6d6d' }} fontSize="small" />

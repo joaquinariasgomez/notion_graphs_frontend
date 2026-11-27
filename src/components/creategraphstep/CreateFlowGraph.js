@@ -1,12 +1,8 @@
 import '../../css/CreateGraphBox.css';
-import { customStyleForSelectPlacement } from '../../utils/Utils';
-import ClipLoader from 'react-spinners/ClipLoader';
-import SyncLoader from "react-spinners/SyncLoader";
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { format } from 'date-fns'; // Recommended for easy date formatting
 import { useState } from 'react';
-import Select from 'react-select';
 import { createGraph } from '../../api/RequestUtils';
 import { useGlobalStateValue } from '../../context/GlobalStateProvider';
 import { actionTypes } from '../../context/globalReducer';
@@ -30,6 +26,18 @@ export default function CreateFlowGraph({ graphConfiguration, onUpdateGraphConfi
     setSelectedTimeYear(date);
     handleSelectedTimeCustomYear(date.getFullYear());
   }
+
+  // Date picker
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(null);
+  const onDatePickerChange = (dates) => {
+    const [start, end] = dates;
+    const startFormatted = (start !== null) ? start.toISOString().split('T')[0] : null;
+    const endFormatted = (end !== null) ? end.toISOString().split('T')[0] : null;
+    setStartDate(start);
+    setEndDate(end);
+    handleSelectedCustomDates(startFormatted, endFormatted)
+  };
 
   const closeCreateGraphBox = () => {
     dispatch({
@@ -77,10 +85,6 @@ export default function CreateFlowGraph({ graphConfiguration, onUpdateGraphConfi
     } finally { }
   }
 
-  const stopPropagation = (event) => {
-    event.stopPropagation();
-  };
-
   const handleSelectedTime = (time) => {
     onUpdateGraphConfig({
       flowGraphSettings: {
@@ -112,6 +116,19 @@ export default function CreateFlowGraph({ graphConfiguration, onUpdateGraphConfi
         dataSettings: {
           ...graphConfiguration.flowGraphSettings.dataSettings,
           customYear: customYear
+        }
+      }
+    });
+  }
+
+  const handleSelectedCustomDates = (startDate, endDate) => {
+    onUpdateGraphConfig({
+      flowGraphSettings: {
+        ...graphConfiguration.flowGraphSettings,
+        dataSettings: {
+          ...graphConfiguration.flowGraphSettings.dataSettings,
+          customStartDate: startDate,
+          customEndDate: endDate
         }
       }
     });
@@ -158,6 +175,21 @@ export default function CreateFlowGraph({ graphConfiguration, onUpdateGraphConfi
     );
   }
 
+  const renderDatePicker = () => {
+    return (
+      <div className='customdatepicker'>
+        <DatePicker
+          selected={startDate}
+          onChange={onDatePickerChange}
+          startDate={startDate}
+          endDate={endDate}
+          selectsRange
+          inline
+        />
+      </div>
+    );
+  }
+
   const renderIncomeGroupingButtons = () => {
     return (
       <div className='creategraphbox__step__bigbuttons'>
@@ -178,37 +210,38 @@ export default function CreateFlowGraph({ graphConfiguration, onUpdateGraphConfi
   }
 
   const renderTimeButtons = () => {
-    if (graphConfiguration.burndownSettings.type === 'YEARLY') {
-      return (
-        <div className='creategraphbox__step__bigbuttons'>
-          <button
-            className={`${graphConfiguration.burndownSettings.dataSettings.time === 'LAST_YEAR' ? 'selected' : 'not_selected'} small`}
-            onClick={() => handleSelectedTime('LAST_YEAR')}
-          >
-            <p>Last year</p>
-          </button>
-          <button
-            className={`${graphConfiguration.burndownSettings.dataSettings.time === 'CUSTOM_YEAR' ? 'selected' : 'not_selected'} small`}
-            onClick={() => handleSelectedTime('CUSTOM_YEAR')}
-          >
-            <p>Custom year</p>
-          </button>
-        </div>
-      );
-    }
+    const currentTime = graphConfiguration.flowGraphSettings.dataSettings.time;
     return (
       <div className='creategraphbox__step__bigbuttons'>
         <button
-          className={`${graphConfiguration.burndownSettings.dataSettings.time === 'LAST_MONTH' ? 'selected' : 'not_selected'} small`}
-          onClick={() => handleSelectedTime('LAST_MONTH')}
+          className={`${currentTime === 'LAST_MONTH' ? 'selected' : 'not_selected'} small`}
+          onClick={() => handleSelectedTime(currentTime === 'LAST_MONTH' ? 'NO_TIME' : 'LAST_MONTH')}
         >
           <p>Last month</p>
         </button>
         <button
-          className={`${graphConfiguration.burndownSettings.dataSettings.time === 'CUSTOM_MONTH' ? 'selected' : 'not_selected'} small`}
-          onClick={() => handleSelectedTime('CUSTOM_MONTH')}
+          className={`${currentTime === 'LAST_YEAR' ? 'selected' : 'not_selected'} small`}
+          onClick={() => handleSelectedTime(currentTime === 'LAST_YEAR' ? 'NO_TIME' : 'LAST_YEAR')}
+        >
+          <p>Last Year</p>
+        </button>
+        <button
+          className={`${currentTime === 'CUSTOM_MONTH' ? 'selected' : 'not_selected'} small`}
+          onClick={() => handleSelectedTime(currentTime === 'CUSTOM_MONTH' ? 'NO_TIME' : 'CUSTOM_MONTH')}
         >
           <p>Custom month</p>
+        </button>
+        <button
+          className={`${currentTime === 'CUSTOM_YEAR' ? 'selected' : 'not_selected'} small`}
+          onClick={() => handleSelectedTime(currentTime === 'CUSTOM_YEAR' ? 'NO_TIME' : 'CUSTOM_YEAR')}
+        >
+          <p>Custom year</p>
+        </button>
+        <button
+          className={`${currentTime === 'CUSTOM' ? 'selected' : 'not_selected'} small`}
+          onClick={() => handleSelectedTime(currentTime === 'CUSTOM' ? 'NO_TIME' : 'CUSTOM')}
+        >
+          <p>Custom time</p>
         </button>
       </div>
     );
@@ -228,6 +261,7 @@ export default function CreateFlowGraph({ graphConfiguration, onUpdateGraphConfi
           {renderTimeButtons()}
           {graphConfiguration.flowGraphSettings.dataSettings.time === 'CUSTOM_MONTH' && renderTimeMonthPicker()}
           {graphConfiguration.flowGraphSettings.dataSettings.time === 'CUSTOM_YEAR' && renderTimeYearPicker()}
+          {graphConfiguration.flowGraphSettings.dataSettings.time === 'CUSTOM' && renderDatePicker()}
         </div>
       </div>
       <div className='creategraphbox__arrows'>

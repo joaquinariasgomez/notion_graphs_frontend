@@ -226,7 +226,7 @@ export function getGraphTitleFromConfiguration(graphConfiguration) {
 
 // Returns a standalone human-readable label for a CUSTOM_GRAPH time setting.
 // Intentionally separate from timeToText() which returns title-suffix phrasing.
-function periodText(time, customStartDate, customEndDate) {
+function periodText(time, customStartDate, customEndDate, customMonth, customYear) {
   switch (time) {
     default:
     case 'LAST_WEEK':
@@ -237,6 +237,10 @@ function periodText(time, customStartDate, customEndDate) {
       return 'Last year';
     case 'CUSTOM':
       return (customStartDate || '') + ' to ' + (customEndDate || '');
+    case 'CUSTOM_MONTH':
+      return customMonth;
+    case 'CUSTOM_YEAR':
+      return String(customYear);
     case 'NO_TIME':
       return 'All time';
   }
@@ -247,6 +251,10 @@ export function getGraphPeriodInfo(graphConfiguration) {
   if (graphConfiguration.requestType === 'CUSTOM_GRAPH') {
     const ds = graphConfiguration.customGraphSettings.dataSettings;
     return [{ label: 'Period', value: periodText(ds.time, ds.customStartDate, ds.customEndDate) }];
+  }
+  if (graphConfiguration.requestType === 'FLOW_GRAPH') {
+    const ds = graphConfiguration.flowGraphSettings.dataSettings;
+    return [{ label: 'Period', value: periodText(ds.time, ds.customStartDate, ds.customEndDate, ds.customMonth, ds.customYear) }];
   }
   // BURNDOWN — show both data and reference period
   const b = graphConfiguration.burndownSettings;
@@ -286,6 +294,8 @@ export function getGraphFilterInfo(graphConfiguration) {
     }
     return rows;
   }
+  // FLOW GRAPH - they have no filters
+  if (graphConfiguration.requestType === 'FLOW_GRAPH') return [];
   // BURNDOWN
   const fs = graphConfiguration.burndownSettings.filterSettings;
   return [{

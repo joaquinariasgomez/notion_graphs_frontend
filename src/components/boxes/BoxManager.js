@@ -13,6 +13,7 @@ import RegisterValueBox from "./RegisterValueBox";
 import CreateBudgetBox from "./CreateBudgetBox";
 import UpdateBudgetBox from "./UpdateBudgetBox";
 import ViewBudgetBox from "./ViewBudgetBox";
+import UpdateFlowGraphConfigurationBox from "./UpdateFlowGraphConfigurationBox";
 
 export default function BoxManager() {
 
@@ -122,6 +123,11 @@ export default function BoxManager() {
       case BOX_TYPES.UPDATE_GRAPH:
         return (
           <UpdateGraphConfigurationBox />
+        );
+
+      case BOX_TYPES.UPDATE_FLOW_GRAPH:
+        return (
+          <UpdateFlowGraphConfigurationBox />
         );
 
       case BOX_TYPES.UPDATE_BURNDOWN:
