@@ -6,6 +6,7 @@ import BurndownGraph from "./BurndownGraph";
 import HeatmapGraph from "./HeatmapGraph";
 import FrequencyGraph from "./FrequencyGraph";
 import FrequencyBarGraph from "./FrequencyBarGraph";
+import FlowGraph from "./FlowGraph";
 
 
 export default function GraphDisplayer({ graphConfiguration, graphData, showLegend, showAverages, showStandardDeviation, showTitle, frequencyView = 'BUBBLE', burndownResolution = 'DAILY' }) {
@@ -65,6 +66,10 @@ export default function GraphDisplayer({ graphConfiguration, graphData, showLege
         return renderCustomGraph();
       case 'BURNDOWN':
         return renderBurndownGraph();
+      case 'FLOW_GRAPH':
+        return (
+          <FlowGraph graphConfiguration={graphConfiguration} graphData={graphData} showTitle={showTitle} />
+        );
       default:
         return (<></>);
     }

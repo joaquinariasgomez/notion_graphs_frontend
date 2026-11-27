@@ -217,9 +217,22 @@ export function getGraphTitleFromConfiguration(graphConfiguration) {
     } else {
       graphTitle += 'Burndown - ' + burndownTimeToText(burndownTime, null, burndownCustomYear) + " data - " + referenceTypeToText(referenceType, null, referenceCustomYear) + " reference";
     }
+  } else if (graphConfiguration.requestType === 'FLOW_GRAPH') {
+    const settings = graphConfiguration.flowGraphSettings;
+    const dataSettings = settings.dataSettings;
+    const grouping = settings.visualizationSettings?.incomeGrouping === 'BANK_ACCOUNT'
+      ? 'bank account'
+      : 'income source';
+    const period = periodText(
+      dataSettings.time,
+      dataSettings.customStartDate,
+      dataSettings.customEndDate,
+      dataSettings.customMonth,
+      dataSettings.customYear
+    );
+    graphTitle += `Flow graph by ${grouping} - ${period}`;
   } else {
-    // Flow graph
-    graphTitle += 'TBD nigga';
+    graphTitle += 'Graph';
   }
   return graphTitle;
 }
