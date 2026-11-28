@@ -5,12 +5,14 @@ import AttachMoneyRoundedIcon from '@mui/icons-material/AttachMoneyRounded';
 import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
 
 const CHART_TYPES = [
   { id: 'EXPENSES', label: 'Expenses', icon: TrendingDownRoundedIcon },
   { id: 'INCOMES', label: 'Incomes', icon: AttachMoneyRoundedIcon },
   { id: 'SAVINGS', label: 'Savings', icon: TrendingUpRoundedIcon },
   { id: 'BURNDOWN', label: 'Burndown', icon: LocalFireDepartmentIcon },
+  { id: 'FLOW', label: 'Flow', icon: AccountTreeIcon },
 ];
 
 // TODO: add "NO_TIME" to the time options, which would show charts with no time filter
