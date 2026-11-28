@@ -187,9 +187,9 @@ export default function GraphBox({ graph }) {
     }
 
     const renderMoreOptionsButton = (graph) => {
-        // Wont show for heat charts or burndown charts
+        // Wont show for heat charts or burndown charts or flow charts
         const isHeatChart = graph.graphConfiguration.requestType === 'CUSTOM_GRAPH' && graph.graphConfiguration.customGraphSettings.visualizationSettings.type === 'HEAT';
-        if (!isBurndownGraph(graph) && !isHeatChart) {
+        if (!isFlowGraph(graph) && !isBurndownGraph(graph) && !isHeatChart) {
             return (
                 <button ref={moreSettingsButtonRef} className="graphbox__more_settings" title="Options" onClick={handleClickShowMoreOptions} >
                     <MoreHorizIcon style={{ color: '#6d6d6d' }} fontSize="small" />

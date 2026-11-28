@@ -34,18 +34,18 @@ export default function FlowGraph({ graphConfiguration, graphData, showTitle }) 
     graphConfiguration.flowGraphSettings?.visualizationSettings?.incomeGrouping ?? 'INCOME_SOURCE';
   const sankeyData = buildFlowGraphData(graphData, incomeGrouping);
   const nodeColors = {
-    'summary:income': FLOW_NODE_COLORS.incomeTotal,
-    'summary:expenses': FLOW_NODE_COLORS.expenseTotal,
-    'summary:savings': FLOW_NODE_COLORS.savingsTotal,
+    'Incomes': FLOW_NODE_COLORS.incomeTotal,
+    'Expenses': FLOW_NODE_COLORS.expenseTotal,
+    'Savings': FLOW_NODE_COLORS.savingsTotal,
   };
   Object.keys(sankeyData.labels)
-    .filter((node) => node.startsWith('income:'))
+    .filter((node) => node.startsWith('Income:'))
     .sort()
     .forEach((node, index) => {
       nodeColors[node] = COLOR_PALETTE[index % COLOR_PALETTE.length];
     });
   Object.keys(sankeyData.labels)
-    .filter((node) => node.startsWith('expense:'))
+    .filter((node) => node.startsWith('Expense:'))
     .sort()
     .forEach((node, index) => {
       nodeColors[node] = COLOR_PALETTE[(index + 2) % COLOR_PALETTE.length];

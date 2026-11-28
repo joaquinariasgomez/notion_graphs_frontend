@@ -1,6 +1,6 @@
-const INCOME_TOTAL = 'summary:income';
-const EXPENSE_TOTAL = 'summary:expenses';
-const SAVINGS_TOTAL = 'summary:savings';
+const INCOME_TOTAL = 'Incomes';
+const EXPENSE_TOTAL = 'Expenses';
+const SAVINGS_TOTAL = 'Savings';
 
 const currencyFormatter = new Intl.NumberFormat('es-ES', {
   style: 'currency',
@@ -62,7 +62,7 @@ export function buildFlowGraphData(graphData, incomeGrouping) {
   };
 
   incomeTotals.forEach((amount, name) => {
-    const node = `income:${name}`;
+    const node = `Income:${name}`;
     labels[node] = formatNodeLabel(name, amount);
     column[node] = 0;
     data.push({ from: node, to: INCOME_TOTAL, flow: amount });
@@ -74,7 +74,7 @@ export function buildFlowGraphData(graphData, incomeGrouping) {
   );
 
   expenseTotals.forEach((amount, name) => {
-    const node = `expense:${name}`;
+    const node = `Expense:${name}`;
     labels[node] = formatNodeLabel(name, amount);
     column[node] = 3;
     data.push({ from: EXPENSE_TOTAL, to: node, flow: amount });
