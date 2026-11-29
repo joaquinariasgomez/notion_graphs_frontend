@@ -25,7 +25,7 @@ function formatNodeLabel(name, amount) {
   return `${name} - ${currencyFormatter.format(amount)}`;
 }
 
-function formatPercentageOfIncome(amount, totalIncome) {
+export function formatPercentageOfIncome(amount, totalIncome) {
   if (totalIncome === 0) {
     return 'N/A';
   }
@@ -33,10 +33,18 @@ function formatPercentageOfIncome(amount, totalIncome) {
   return `${Math.round((amount / totalIncome) * 100)}%`;
 }
 
+export function getFlowTooltipPercentage(raw, totalIncome) {
+  if (raw.from !== INCOME_TOTAL || ![EXPENSE_TOTAL, SAVINGS_TOTAL].includes(raw.to)) {
+    return null;
+  }
+
+  return formatPercentageOfIncome(raw.flow, totalIncome);
+}
+
 export function buildFlowGraphData(graphData, incomeGrouping) {
   const flowData = graphData?.flowData;
   if (!flowData) {
-    return { data: [], labels: {}, column: {} };
+    return { data: [], labels: {}, column: {}, totalIncome: 0 };
   }
 
   const incomeIsBankAccount = incomeGrouping === 'BANK_ACCOUNT';
@@ -88,5 +96,5 @@ export function buildFlowGraphData(graphData, incomeGrouping) {
     data.push({ from: EXPENSE_TOTAL, to: node, flow: amount });
   });
 
-  return { data, labels, column };
+  return { data, labels, column, totalIncome };
 }

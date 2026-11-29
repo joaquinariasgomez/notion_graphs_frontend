@@ -11,7 +11,7 @@ import {
   SankeyController,
 } from 'chartjs-chart-sankey';
 import { COLOR_PALETTE, getGraphTitle } from './GraphsDisplayUtils';
-import { buildFlowGraphData } from './FlowGraphUtils';
+import { buildFlowGraphData, getFlowTooltipPercentage } from './FlowGraphUtils';
 
 ChartJS.register(SankeyController, Flow, NodeElement, Title, Tooltip, Legend);
 
@@ -86,7 +86,12 @@ export default function FlowGraph({ graphConfiguration, graphData, showTitle }) 
       tooltip: {
         enabled: true,
         callbacks: {
-          label: ({ raw }) => `${raw.from} → ${raw.to}: ${formatCurrency(raw.flow)}`,
+          label: ({ raw }) => {
+            const detail = `${raw.from} → ${raw.to}: ${formatCurrency(raw.flow)}`;
+            const percentage = getFlowTooltipPercentage(raw, sankeyData.totalIncome);
+
+            return percentage === null ? detail : `${detail} (${percentage})`;
+          },
         },
       },
     },
