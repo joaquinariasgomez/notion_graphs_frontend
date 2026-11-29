@@ -25,6 +25,14 @@ function formatNodeLabel(name, amount) {
   return `${name} - ${currencyFormatter.format(amount)}`;
 }
 
+function formatPercentageOfIncome(amount, totalIncome) {
+  if (totalIncome === 0) {
+    return 'N/A';
+  }
+
+  return `${Math.round((amount / totalIncome) * 100)}%`;
+}
+
 export function buildFlowGraphData(graphData, incomeGrouping) {
   const flowData = graphData?.flowData;
   if (!flowData) {
@@ -52,8 +60,8 @@ export function buildFlowGraphData(graphData, incomeGrouping) {
   const data = [];
   const labels = {
     [INCOME_TOTAL]: formatNodeLabel('Incomes', totalIncome),
-    [EXPENSE_TOTAL]: formatNodeLabel('Expenses', totalExpenses),
-    [SAVINGS_TOTAL]: formatNodeLabel('Savings', totalSavings),
+    [EXPENSE_TOTAL]: `${formatNodeLabel('Expenses', totalExpenses)} (${formatPercentageOfIncome(totalExpenses, totalIncome)})`,
+    [SAVINGS_TOTAL]: `${formatNodeLabel('Savings', totalSavings)} (${formatPercentageOfIncome(totalSavings, totalIncome)})`,
   };
   const column = {
     [INCOME_TOTAL]: 1,

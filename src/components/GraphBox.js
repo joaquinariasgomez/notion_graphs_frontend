@@ -7,7 +7,10 @@ import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import BubbleChartIcon from '@mui/icons-material/BubbleChart';
+import OpenInFullIcon from '@mui/icons-material/OpenInFull';
+import CloseIcon from '@mui/icons-material/Close';
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import GraphDisplayer from "./graphsdisplay/GraphDisplayer";
 import SyncLoader from "react-spinners/SyncLoader";
 import { getGraphTitle, getGraphTitleFromConfiguration, getGraphPeriodInfo, getGraphFilterInfo } from "./graphsdisplay/GraphsDisplayUtils";
@@ -43,9 +46,34 @@ export default function GraphBox({ graph }) {
     const [showInfo, setShowInfo] = useState(false);
     const infoPopupRef = useRef(null);
     const infoButtonRef = useRef(null);
+    const expandButtonRef = useRef(null);
+    const [isExpanded, setIsExpanded] = useState(false);
     const [resolution, setResolution] = useState(
         graph.graphConfiguration.burndownSettings?.visualizationSettings?.resolution ?? 'DAILY'
     );
+
+    // Expand graph feature
+    useEffect(() => {
+        if (!isExpanded) {
+            return undefined;
+        }
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setIsExpanded(false);
+                expandButtonRef.current?.focus();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [isExpanded]);
 
     useEffect(() => {
         setResolution(graph.graphConfiguration.burndownSettings?.visualizationSettings?.resolution ?? 'DAILY');
@@ -127,6 +155,11 @@ export default function GraphBox({ graph }) {
 
     const handleCloseShowInfo = () => {
         setShowInfo(false);
+    }
+
+    const handleCloseExpandedGraph = () => {
+        setIsExpanded(false);
+        expandButtonRef.current?.focus();
     }
 
     const handleRefreshGraph = async (graph) => {
@@ -280,6 +313,45 @@ export default function GraphBox({ graph }) {
         }
     }
 
+    const renderExpandedGraph = () => {
+        if (!isExpanded) {
+            return null;
+        }
+
+        return createPortal(
+            <div
+                className="graphbox-expanded__backdrop"
+                onClick={event => {
+                    if (event.target === event.currentTarget) {
+                        handleCloseExpandedGraph();
+                    }
+                }}
+            >
+                <section
+                    className="graphbox-expanded"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`Expanded chart: ${getGraphTitle(graph.graphConfiguration)}`}
+                >
+                    <button
+                        className="graphbox-expanded__close"
+                        type="button"
+                        title="Close expanded chart"
+                        aria-label="Close expanded chart"
+                        onClick={handleCloseExpandedGraph}
+                        autoFocus
+                    >
+                        <CloseIcon fontSize="small" />
+                    </button>
+                    <div className="graphbox-expanded__chart">
+                        {renderGraph(graph)}
+                    </div>
+                </section>
+            </div>,
+            document.body
+        );
+    }
+
     const renderShowLegendDropdown = () => {
         // Only will show for grouped charts
         const isGroupedByCategory = graph.graphConfiguration.requestType === 'CUSTOM_GRAPH' && graph.graphConfiguration.customGraphSettings.visualizationSettings.groupByCategory === true;
@@ -390,6 +462,16 @@ export default function GraphBox({ graph }) {
                 <div className="graphbox__updatedAt" title="Last graph update">
                     <p>{getRelativeTimeFromTimestamp(graph.updatedAt)}</p>
                 </div>
+                <button
+                    ref={expandButtonRef}
+                    className="graphbox__expand"
+                    type="button"
+                    title="Expand chart"
+                    aria-label="Expand chart"
+                    onClick={() => setIsExpanded(true)}
+                >
+                    <OpenInFullIcon style={{ color: '#6d6d6d' }} fontSize="small" />
+                </button>
                 <button ref={infoButtonRef} className="graphbox__info" title="Chart info" onClick={handleClickShowInfo}>
                     <InfoOutlinedIcon style={{ color: '#6d6d6d' }} fontSize="small" />
                     {renderInfoMenu()}
@@ -405,8 +487,11 @@ export default function GraphBox({ graph }) {
                 </button>
             </div>
             <div className="graphbox__graph">
-                {renderGraph(graph)}
+                {isExpanded
+                    ? <div className="graphbox__expanded-placeholder">Chart is open in expanded view</div>
+                    : renderGraph(graph)}
             </div>
+            {renderExpandedGraph()}
         </div >
     );
 }
